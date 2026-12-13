@@ -7,7 +7,8 @@
  */
 import { Readable } from 'stream'
 import { verifyPlaybackToken } from '@/lib/course/playbackToken'
-import { getCourseConfigByPostId } from '@/lib/course/serverCourse'
+import { getCourseConfigByPostId, getMemberTokenFromRequest } from '@/lib/course/serverCourse'
+import { verifyMemberToken } from '@/lib/member/auth'
 import { getNotionClient } from '@/lib/member/notion'
 
 export const config = {
@@ -30,6 +31,23 @@ export default async function handler(req, res) {
     const course = await getCourseConfigByPostId(payload.postId)
     if (!course || course.courseId !== payload.courseId || !course.videoBlockId) {
       return res.status(403).json({ success: false, error: '课程配置已变更，请刷新页面重试' })
+    }
+
+    // 非游客试看课：绑定校验当前请求携带的 member_token Cookie 归属本人，
+    // 防止将播放链接复制到无痕窗口或转发他人后在有效期内继续观看。
+    const isGuestTrial = Boolean(course.trial && payload.sub === 'trial')
+    if (!isGuestTrial) {
+      const memberToken = getMemberTokenFromRequest(req)
+      const memberPayload = memberToken ? verifyMemberToken(memberToken) : null
+      if (
+        !memberPayload?.username ||
+        String(memberPayload.username).trim() !== String(payload.sub).trim()
+      ) {
+        return res.status(403).json({
+          success: false,
+          error: '播放链接仅限本人当前登录会话观看，请返回课程页登录后播放'
+        })
+      }
     }
 
     const client = getNotionClient()
