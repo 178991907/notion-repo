@@ -25,6 +25,16 @@ export const MenuListTop = props => {
   if (Boolean(siteConfig('HEO_MENU_SEARCH', false, CONFIG))) {
     links.push({ id: 'sch', icon: 'fas fa-search', name: locale?.NAV?.SEARCH || '搜索', href: '/search', show: true })
   }
+  // 内置课程中心菜单入口（默认开启）
+  if (Boolean(siteConfig('HEO_MENU_COURSES', true, CONFIG))) {
+    links.push({
+      id: 'courses',
+      icon: 'fas fa-graduation-cap text-orange-500',
+      name: '课程中心',
+      href: '/courses',
+      show: true
+    })
+  }
   // 内置会员专区菜单入口（默认开启）
   if (Boolean(siteConfig('HEO_MENU_VIP', true, CONFIG))) {
     links.push({

@@ -1,11 +1,13 @@
 /**
- * 课程视频流代理 API
+ * 课程视频流代理 API（支持方案 A 单视频与方案 B 私有子页多视频按 lessonIndex 代理）
  * GET /api/video/stream?token=<短时播放令牌>
- * 验令牌后按 postId 在服务端重新解析私有视频块，
+ * 验令牌后按 postId 与 lessonIndex 在服务端重新解析私有视频块，
+ * 校验本人登录态 Cookie（防无痕窗口或转发盗链），
  * 用 Notion 集成取临时文件地址并代理转发（支持 Range 拖动），
  * 浏览器永远看不到 Notion 源地址。
  */
 import { Readable } from 'stream'
+import { resolveCoursePlaylist } from '@/lib/course/coursePlaylist'
 import { verifyPlaybackToken } from '@/lib/course/playbackToken'
 import { getCourseConfigByPostId, getMemberTokenFromRequest } from '@/lib/course/serverCourse'
 import { verifyMemberToken } from '@/lib/member/auth'
@@ -33,10 +35,15 @@ export default async function handler(req, res) {
       return res.status(403).json({ success: false, error: '课程配置已变更，请刷新页面重试' })
     }
 
-    // 非游客试看课：绑定校验当前请求携带的 member_token Cookie 归属本人，
-    // 防止将播放链接复制到无痕窗口或转发他人后在有效期内继续观看。
-    const isGuestTrial = Boolean(course.trial && payload.sub === 'trial')
-    if (!isGuestTrial) {
+    const client = getNotionClient()
+    if (!client) {
+      return res.status(500).json({ success: false, error: '未配置 Notion 集成 Token' })
+    }
+
+    // 具名学员令牌在拉取 Notion 视频块前即先校验本人 member_token Cookie，
+    // 防止将播放链接复制到无痕窗口或转发他人，同时避免无效盗链消耗 Notion API 配额。
+    const isTrialToken = String(payload.sub).trim() === 'trial'
+    if (!isTrialToken) {
       const memberToken = getMemberTokenFromRequest(req)
       const memberPayload = memberToken ? verifyMemberToken(memberToken) : null
       if (
@@ -50,12 +57,24 @@ export default async function handler(req, res) {
       }
     }
 
-    const client = getNotionClient()
-    if (!client) {
-      return res.status(500).json({ success: false, error: '未配置 Notion 集成 Token' })
+    // 解析目标节次视频块 ID（单视频直接返回索引 0，方案 B 私有子页返回对应第 lessonIndex 节）
+    const lessonIndex = Number.isInteger(payload.lessonIndex) ? payload.lessonIndex : 0
+    const { lessons } = await resolveCoursePlaylist(course, client)
+    const targetLesson = lessons[lessonIndex]
+    if (!targetLesson || !targetLesson.videoBlockId) {
+      return res.status(404).json({ success: false, error: '未找到对应节次的视频块' })
     }
 
-    const block = await client.blocks.retrieve({ block_id: course.videoBlockId })
+    // 游客试看令牌必须复核当前节次确实开启了试看标记
+    const effectiveTrial = Boolean(course.trial || targetLesson.trial)
+    if (isTrialToken && !effectiveTrial) {
+      return res.status(403).json({
+        success: false,
+        error: '播放链接仅限本人当前登录会话观看，请返回课程页登录后播放'
+      })
+    }
+
+    const block = await client.blocks.retrieve({ block_id: targetLesson.videoBlockId })
     const fileUrl = block?.video?.file?.url
     if (block?.type !== 'video' || !fileUrl) {
       return res.status(404).json({ success: false, error: '视频文件不存在或不是上传视频块' })

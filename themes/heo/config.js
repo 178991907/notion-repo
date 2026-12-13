@@ -161,6 +161,7 @@ const CONFIG = {
   HEO_MENU_ARCHIVE: false, // 显示归档
   HEO_MENU_SEARCH: false, // 显示搜索
   HEO_MENU_VIP: true, // 显示会员专区菜单
+  HEO_MENU_COURSES: true, // 显示课程中心菜单
   HEO_CATEGORY_BAR_VIP: true, // 是否在文章列表上方的分类横条中显示「会员专区」Tab
   HEO_CATEGORY_BAR_VIP_TITLE: '会员专区', // 分类横条中会员专区的显示文案
   HEO_SIDEBAR_VIP_CARD: true, // 是否在右侧边栏显示会员专区推广卡片
