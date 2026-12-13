@@ -18,13 +18,14 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v4.22.0-blue?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Version-v4.23.0-blue?style=for-the-badge" alt="Version" />
   <img src="https://img.shields.io/badge/Next.js-15+-black?style=for-the-badge&logo=next.js" alt="Next.js" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-3.4+-38bdf8?style=for-the-badge&logo=tailwind-css" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Course_Theater-Protected_Video-orange?style=for-the-badge" alt="Course Theater" />
   <img src="https://img.shields.io/badge/Admin_Console-Enabled-success?style=for-the-badge" alt="Admin Console" />
   <img src="https://img.shields.io/badge/Membership_System-Active-gold?style=for-the-badge" alt="Membership System" />
   <img src="https://img.shields.io/badge/Self_Healing-Auto_DB_Init-green?style=for-the-badge" alt="Self Healing" />
-  <img src="https://img.shields.io/badge/Tests-374%2F374_Passed-brightgreen?style=for-the-badge" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-416%2F416_Passed-brightgreen?style=for-the-badge" alt="Tests" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
@@ -32,11 +33,28 @@
 
 ---
 
-## 🌟 核心特性与架构亮点 (v4.22.0 云端自愈与并发防护重磅升级)
+## 🌟 核心特性与架构亮点 (v4.23.0 全栈付费网课剧场与受保护视频系统重磅上线)
 
-本项目深度研发并集成了 **云端配置全自动建表自愈、并发防重锁与全域环境变量标准体系**、**企业级全栈安全深度加固与零信任防御体系**、**Notion 原生秒级公式生态与 VIP/SVIP 双打勾权限联动体系**、**工业级全栈安全隔离防护与防脏读双向同步引擎**、**新用户 Vercel 保姆级建站部署生态**、**全功能可视化管理后台**、**英雄区专属高亮翡翠胶囊与多端弹性自适应体系**、**全站粉丝通行证 24 小时自动免密畅读机制**、**一文一码随机防猜专属系统**、**同日发布智能二级毫秒排序**、**双轨制会员多等级系统** 与 **高自适应排版视觉体系**：
+本项目深度研发并集成了 **全栈付费网课剧场（方案 A 多篇目录 + 方案 B 单页多视频选集）与防盗链受保护视频系统**、**云端配置全自动建表自愈与并发防重锁**、**企业级全栈安全深度加固与零信任防御体系**、**Notion 原生秒级公式生态与 VIP/SVIP 双打勾权限联动体系**、**全功能可视化管理后台**、**英雄区专属高亮翡翠胶囊与多端弹性自适应体系**、**全站粉丝通行证 24 小时自动免密畅读机制**、**一文一码随机防猜专属系统** 与 **三轨制学员与会员等级体系**：
 
-### 0. 🚀 云端配置全自动建表自愈、并发防重锁与全域环境变量标准体系 (v4.22.0 New!)
+### 0. 🎓 全栈付费网课剧场、双模式选集播放与受保护视频代理引擎 (v4.23.0 New!)
+- **双模式网课选集剧场（方案 A + 方案 B 全兼容）与全站课程中心 (`/courses`)**：
+  - **方案 B（单页多视频合集）**：在私有视频库为整门课建 1 个私有子页面，按「标题 + 上传 MP4」排好全部视频（标题带「试看 / 试听」自动成为免费试看节），文章 `video_block_id` 直接填该私有子页 ID（亦支持多行 `标题|块ID` 或直接粘贴 Notion 复制链接），前台 1 个页面自动呈现左大屏受保护播放器 + 右侧「📺 课程视频选集」剧场，支持单页秒切与播完自动连播；
+  - **方案 A（一课多篇系列课）**：每节课建 1 篇带独立讲义/评论的文章并填写相同 `course_id`，系统按课序或标题自然数字序号（`第1节 / 第2节 / 第10节`）自动串联右侧「📚 系列课程目录」，支持「上一节 / 下一节」无缝切换与播完自动跳转；
+  - **全站「🎓 课程中心」（`/courses`）**：桌面顶栏与移动端侧栏内置入口，按 `course_id` 自动聚合成带封面、课时预览、价格与权益标签的网课卡片墙，支持按单独售卖 / VIP 免费 / 含试看一键筛选及关键词搜索。
+- **课程独立授权、一次性兑换码与 `Normal / VIP / SVIP` 三级权限体系**：
+  - 新增普通学员注册接口（`/api/member/register-student`，固定 `Normal` 权重，绝不越权享有 VIP 权益），并支持每门课按 `included_level`（`无` / `VIP` / `SVIP`）灵活配置单独售卖或会员免费；
+  - 配套私有 `🎓 课程授权库 (CourseGrants)` 与 `🎟️ 课程兑换码库 (CourseCodes)`，支持批量生成一次性兑换码、原子核销防重与写入失败自动回滚。
+- **军工级受保护视频流代理与多层防泄密防线 (`/api/video/authorize` + `/api/video/stream`)**：
+  - 视频原片集中存放在不公开的 Notion 私有视频库中，服务端通过 HMAC-SHA256 签发 10 分钟短时播放令牌（前端到期前自动无感续期并保持播放进度），代理透传 `HTTP 206 Partial Content`（完美支持桌面与微信内任意拖动进度条）；
+  - **会话绑定防无痕/跨账号盗链**：非试看课流媒体代理强制校验同源 `member_token` Cookie 归属本人（纯内存 HMAC 验签，零拖动延迟），将播放链接复制到无痕窗口或转发他人**立即返回 403 拦截**；
+  - **源码级零泄露清洗**：`normalizeCourseProperties` + `scrubVideoBlockIdFromBlockMap` 彻底剔除页面 Props 与 Notion `blockMap` collection schema 键下的 `video_block_id`，HTML 源码与接口零私有块 ID、零 Notion S3 源地址暴露；播放器禁用下载、画中画与右键，并叠加动态漂移学员账号水印。
+- **智能化课程授权管理后台 (`/admin/courses`)**：
+  - 新增受双重管理员鉴权保护的 `/api/admin/course-options` 聚合接口与通用可搜索下拉组件 `SearchableSelect`，点击「课程 ID」或「学员账号」输入框即可自动展开已有课程与脱敏学员列表，并支持按 ID、中文课程标题、账号名或等级关键词实时模糊搜索，彻底告别手工翻查 ID。
+- **工业级全自动化质量保障（416 项测试 100% PASS）**：
+  - 74 个测试套件、416 项单元与集成测试（含 7 套 42 项课程专属权限、选集、防盗链与组件交互测试）全部 100% 通过，ESLint 0 error / 0 warning。
+
+### 0.1 🚀 云端配置全自动建表自愈、并发防重锁与全域环境变量标准体系 (v4.22.0)
 - **Notion 挂载容器单例互斥并发锁 (`Promise Singleton Lock`) 与智能去重引擎**：
   - 在 `resolveMountPageId` 中实现全局进程级互斥锁与内存缓存，彻底根除多模块并发启动（会员、评论、配置中心）时瞬间创建两个「⚙️ 博客系统数据存储 (System Data)」的竞态痛点；
   - 智能兼容与去重：若历史存在多个同名挂载页，自动识别并优先复用包含子数据库的有效主力页面；并配套提供 `scripts/clean-duplicate-mount-page.js` 自动化安全归档清理工具。
