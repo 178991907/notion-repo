@@ -4,6 +4,7 @@
  * 请求体：{ username: string, password: string, rememberMe?: boolean }
  */
 import {
+  normalizeMemberLevel,
   verifyPassword,
   isMemberExpired,
   signMemberToken,
@@ -73,13 +74,11 @@ export default async function handler(req, res) {
       })
     }
 
-    // 检查是否到期
-    if (member.expireDate && isMemberExpired(member.expireDate)) {
-      return res.status(403).json({
-        success: false,
-        error: `该会员账号已于 ${member.expireDate} 到期，请联系管理员续期`
-      })
-    }
+    // 会员到期不禁止登录：降级为普通学员，仍可凭课程单独授权观看；
+    // 会员免费权益由服务端按到期日另行判定。
+    const memberExpired = Boolean(member.expireDate && isMemberExpired(member.expireDate))
+    const effectiveLevel = memberExpired ? 'Normal' : normalizeMemberLevel(member.level)
+    const effectiveExpireDate = memberExpired ? null : member.expireDate
 
     // 验证密码
     const passwordResult = verifyPassword(password, member.password)
@@ -105,9 +104,9 @@ export default async function handler(req, res) {
     const token = signMemberToken(
       {
         username: member.username,
-        expireDate: member.expireDate,
+        expireDate: effectiveExpireDate,
         status: member.status,
-        level: member.level || 'VIP'
+        level: effectiveLevel
       },
       Boolean(rememberMe)
     )
@@ -119,9 +118,10 @@ export default async function handler(req, res) {
       message: '登录成功',
       member: {
         username: member.username,
-        expireDate: member.expireDate,
+        expireDate: effectiveExpireDate,
         status: member.status,
-        level: member.level || 'VIP'
+        level: effectiveLevel,
+        memberExpired
       }
     })
   } catch (error) {

@@ -39,6 +39,7 @@ import PostHeader from './components/PostHeader'
 import { PostLock } from './components/PostLock'
 import { MemberLock } from './components/MemberLock'
 import { FansLock } from './components/FansLock'
+import { CourseSection } from './components/CourseSection'
 import { hasAccessLevel } from '@/lib/member/auth'
 import { isFansPostUnlocked } from '@/lib/fans/auth'
 import { useMember } from '@/hooks/useMember'
@@ -258,8 +259,11 @@ const LayoutSlug = props => {
   const { locale, fullWidth } = useGlobal()
   const { isLoggedIn, member } = useMember()
 
+  // 课程文章判定：课程独立收费，不走 VIP/粉丝锁，由服务端课程授权决定播放
+  const isCoursePost = Boolean(post?.course_id)
+
   // 1. 会员专享判定（支持普通 VIP 与高级 SVIP 多等级判断）
-  const userLevel = member?.level || 'VIP'
+  const userLevel = member?.level || 'Normal'
   const requiredLevel = post?.vip_level || (post?.vip ? 'VIP' : null)
   // 会员身份是否满足此文章的会员等级要求（或无更高要求）
   const isMemberQualified = Boolean(isLoggedIn && (!requiredLevel || hasAccessLevel(userLevel, requiredLevel)))
@@ -275,10 +279,10 @@ const LayoutSlug = props => {
 
   // 粉丝特权放行条件：已输入正确暗号，或当前已登录符合等级要求的会员账号
   const isFansSatisfied = Boolean(fansUnlocked || isMemberQualified)
-  const isFansLocked = Boolean(isFansPost && !isFansSatisfied)
+  const isFansLocked = Boolean(!isCoursePost && isFansPost && !isFansSatisfied)
 
   // 会员锁定条件：文章设定了会员等级要求，且会员不达标，且未通过粉丝暗号解锁
-  const isVipLocked = Boolean(requiredLevel && !isMemberQualified && !fansUnlocked)
+  const isVipLocked = Boolean(!isCoursePost && requiredLevel && !isMemberQualified && !fansUnlocked)
   const vipLockReason = !isLoggedIn ? 'not_logged_in' : 'level_required'
 
   const [hasCode, setHasCode] = useState(false)
@@ -352,6 +356,7 @@ const LayoutSlug = props => {
                 <ArticleExpirationNotice post={post} />
                 <AISummary aiSummary={post.aiSummary} />
                 <WWAds orientation='horizontal' className='w-full' />
+                {isCoursePost && <CourseSection post={post} />}
                 {post && <NotionPage post={post} />}
                 <WWAds orientation='horizontal' className='w-full' />
               </section>

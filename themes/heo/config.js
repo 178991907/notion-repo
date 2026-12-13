@@ -173,6 +173,9 @@ const CONFIG = {
   HEO_CATEGORY_BAR_FANS_TITLE: '粉丝福利', // 分类横条中粉丝专区的显示文案
   HEO_FANS_DEFAULT_PASSCODE: '888888', // 全站默认通用粉丝暗号 / 验证码
   HEO_FANS_UNLOCK_TIPS: '关注公众号或联系博主获取解锁验证码', // 粉丝解锁引导提示语
+  // 系列课程（独立收费，线下收款 + 兑换码）
+  HEO_COURSE_PURCHASE_TIPS: '线下付款后，管理员会发放课程兑换码，输入兑换码即可解锁本系列全部课程。', // 课程购买说明
+  HEO_COURSE_CONTACT_URL: '', // 课程购买联系链接，留空则使用 HEO_SOCIAL_CARD_URL
   // 会员专区图标与个性化配色
   HEO_VIP_ICON: '👑', // 普通 VIP 图标
   HEO_VIP_COLOR: '#f59e0b', // 普通 VIP 渐变起始色

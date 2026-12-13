@@ -2,7 +2,7 @@
  * 获取当前已登录会员信息 API
  * GET /api/member/me
  */
-import { verifyMemberToken } from '@/lib/member/auth'
+import { normalizeMemberLevel, verifyMemberToken } from '@/lib/member/auth'
 
 export default function handler(req, res) {
   if (req.method !== 'GET') {
@@ -39,7 +39,7 @@ export default function handler(req, res) {
       username: payload.username,
       expireDate: payload.expireDate || null,
       status: payload.status || 'Active',
-      level: payload.level || 'VIP'
+      level: normalizeMemberLevel(payload.level)
     }
   })
 }

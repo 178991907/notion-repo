@@ -118,6 +118,20 @@ export default function AdminDashboard() {
             </div>
           </Link>
 
+          {/* 课程授权管理 */}
+          <Link href="/admin/courses" className="group block h-full">
+            <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all p-6 border border-gray-200 h-full flex flex-col items-start cursor-pointer hover:border-amber-400">
+              <div className="p-3 bg-amber-50 text-amber-600 rounded-lg mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                <span className="text-xl">🎓</span>
+              </div>
+              <div className="flex items-center justify-between w-full">
+                <h3 className="text-lg font-bold text-gray-900 mb-1">课程授权与兑换码</h3>
+                <span className="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">课程</span>
+              </div>
+              <p className="text-sm text-gray-500 mt-1">线下收款后生成一次性课程兑换码，手动授权、撤销与查看授权名单。</p>
+            </div>
+          </Link>
+
           {/* 分类管理 */}
           <Link href="/admin/categories" className="group block h-full">
             <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all p-6 border border-gray-200 h-full flex flex-col items-start cursor-pointer hover:border-blue-300">

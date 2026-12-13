@@ -4,6 +4,7 @@
  * 请求体：{ username: string, password: string, inviteCode: string }
  */
 import {
+  normalizeMemberLevel,
   signMemberToken,
   buildMemberCookieHeader
 } from '@/lib/member/auth'
@@ -78,7 +79,7 @@ async function handler(req, res) {
         username: newMember.username,
         expireDate: newMember.expireDate,
         status: newMember.status,
-        level: newMember.level || inviteCheck.level || 'VIP'
+        level: normalizeMemberLevel(newMember.level || inviteCheck.level)
       },
       true // 注册默认长期保持登录
     )
@@ -92,7 +93,7 @@ async function handler(req, res) {
         username: newMember.username,
         expireDate: newMember.expireDate,
         status: newMember.status,
-        level: newMember.level || inviteCheck.level || 'VIP'
+        level: normalizeMemberLevel(newMember.level || inviteCheck.level)
       }
     })
   } catch (error) {

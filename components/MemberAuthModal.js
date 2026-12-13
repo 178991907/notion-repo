@@ -11,7 +11,8 @@ export const MemberAuthModal = () => {
     modalTab,
     setModalTab,
     login,
-    register
+    register,
+    registerStudent
   } = useMember()
 
   const [username, setUsername] = useState('')
@@ -51,6 +52,8 @@ export const MemberAuthModal = () => {
       setIsSubmitting(true)
       if (modalTab === 'login') {
         await login(username.trim(), password, rememberMe)
+      } else if (modalTab === 'student-register') {
+        await registerStudent(username.trim(), password)
       } else {
         await register(username.trim(), password, inviteCode.trim())
       }
@@ -92,12 +95,14 @@ export const MemberAuthModal = () => {
             </svg>
           </div>
           <h3 className='text-xl font-bold text-gray-900 dark:text-white'>
-            {modalTab === 'login' ? '会员专区登录' : '邀请码注册会员'}
+            {modalTab === 'login' ? '账号登录' : modalTab === 'student-register' ? '注册学员账号' : '邀请码注册会员'}
           </h3>
           <p className='text-xs text-gray-500 dark:text-gray-400 mt-1'>
             {modalTab === 'login'
-              ? '登录解锁全部会员专享深度内容与专属资源'
-              : '凭借专属邀请码激活您的终身/限定会员特权'}
+              ? '登录解锁会员内容与已购课程'
+              : modalTab === 'student-register'
+                ? '普通学员账号，用于兑换并观看已购买的系列课程'
+                : '凭借专属邀请码激活您的终身/限定会员特权'}
           </p>
         </div>
 
@@ -128,6 +133,19 @@ export const MemberAuthModal = () => {
                 : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200'
             }`}>
             邀请码注册
+          </button>
+          <button
+            type='button'
+            onClick={() => {
+              setModalTab('student-register')
+              setErrorMsg('')
+            }}
+            className={`flex-1 py-2.5 text-sm font-semibold text-center border-b-2 transition-all ${
+              modalTab === 'student-register'
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
+                : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200'
+            }`}>
+            学员注册
           </button>
         </div>
 
@@ -229,6 +247,8 @@ export const MemberAuthModal = () => {
               </>
             ) : modalTab === 'login' ? (
               '立即登录'
+            ) : modalTab === 'student-register' ? (
+              '注册学员账号并登录'
             ) : (
               '立即注册并登录'
             )}

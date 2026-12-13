@@ -10,6 +10,7 @@ const MemberContext = createContext({
   closeAuthModal: () => {},
   login: async () => {},
   register: async () => {},
+  registerStudent: async () => {},
   logout: async () => {},
   checkAuth: async () => {}
 })
@@ -97,6 +98,23 @@ export const MemberProvider = ({ children }) => {
     return data.member
   }
 
+  // 普通学员注册（无邀请码、无会员权益，仅绑定课程授权）
+  const registerStudent = async (username, password) => {
+    const res = await fetch('/api/member/register-student', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+    const data = await res.json()
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || '注册失败，请检查账号密码')
+    }
+    setMember(data.member)
+    setIsLoggedIn(true)
+    closeAuthModal()
+    return data.member
+  }
+
   // 会员退出
   const logout = async () => {
     try {
@@ -122,6 +140,7 @@ export const MemberProvider = ({ children }) => {
         closeAuthModal,
         login,
         register,
+        registerStudent,
         logout,
         checkAuth
       }}>
