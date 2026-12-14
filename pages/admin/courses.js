@@ -16,6 +16,61 @@ function getLevelBadgeClass(level) {
 }
 
 /**
+ * 兑换码状态胶囊样式
+ * @param {string} status
+ * @returns {{label: string, cls: string}}
+ */
+function getCodeStatusMeta(status) {
+  if (status === 'Unused') {
+    return { label: '未使用', cls: 'bg-blue-50 text-blue-700 border-blue-200' }
+  }
+  if (status === 'Used') {
+    return { label: '已核销', cls: 'bg-gray-100 text-gray-600 border-gray-200' }
+  }
+  if (status === 'Revoked') {
+    return { label: '已作废', cls: 'bg-red-50 text-red-600 border-red-200' }
+  }
+  return { label: status || '-', cls: 'bg-gray-100 text-gray-600 border-gray-200' }
+}
+
+/**
+ * 授权状态胶囊样式
+ * @param {string} status
+ * @returns {{label: string, cls: string}}
+ */
+function getGrantStatusMeta(status) {
+  if (status === 'Active') {
+    return { label: '生效中', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+  }
+  if (status === 'Revoked') {
+    return { label: '已撤销', cls: 'bg-red-50 text-red-600 border-red-200' }
+  }
+  return { label: status || '-', cls: 'bg-gray-100 text-gray-600 border-gray-200' }
+}
+
+/**
+ * 渲染表格中的完整课程信息单元格（课程全名自然换行不截断 + 紧凑 course_id 标签）
+ * @param {{courseId: string, courseTitle?: string}} props
+ */
+function CourseCell({ courseId, courseTitle }) {
+  if (!courseTitle) {
+    return <span className='font-mono text-gray-900 font-medium break-all'>{courseId}</span>
+  }
+  return (
+    <div className='space-y-1'>
+      <div className='font-medium text-gray-900 leading-snug whitespace-normal break-words'>
+        {courseTitle}
+      </div>
+      <div>
+        <span className='inline-block px-1.5 py-0.5 text-[11px] font-mono rounded bg-gray-100 text-gray-600'>
+          {courseId}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/**
  * 后台课程授权管理：生成兑换码、手动授权、查看与撤销
  * - 支持点击下拉选择已有课程与已有学员账号，并按关键词实时搜索；
  * - 接口由 middleware admin 鉴权与内部 Token 校验双重保护。
@@ -300,90 +355,134 @@ export default function AdminCourses() {
           </form>
         </section>
 
-        <section className='bg-white rounded-xl shadow-sm border border-gray-200 p-6 overflow-x-auto'>
-          <h2 className='text-lg font-bold mb-4'>兑换码列表（{codes.length}）</h2>
-          <table className='w-full text-sm'>
-            <thead>
-              <tr className='text-left text-gray-500 border-b'>
-                <th className='py-2 pr-3'>兑换码</th>
-                <th className='py-2 pr-3'>课程</th>
-                <th className='py-2 pr-3'>天数</th>
-                <th className='py-2 pr-3'>状态</th>
-                <th className='py-2 pr-3'>核销账号</th>
-                <th className='py-2'>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {codes.map(c => (
-                <tr key={c.id} className='border-b border-gray-100'>
-                  <td className='py-2 pr-3 font-mono'>{c.code}</td>
-                  <td className='py-2 pr-3'>
-                    <div>{c.courseId}</div>
-                    {courseTitleMap[c.courseId] && (
-                      <div className='text-xs text-gray-400 truncate max-w-xs'>
-                        {courseTitleMap[c.courseId]}
-                      </div>
-                    )}
-                  </td>
-                  <td className='py-2 pr-3'>{Number(c.days) > 0 ? c.days : '长期'}</td>
-                  <td className='py-2 pr-3'>{c.status}</td>
-                  <td className='py-2 pr-3'>{c.usedBy || '-'}</td>
-                  <td className='py-2'>
-                    {c.status === 'Unused' && (
-                      <button
-                        className='text-red-600 hover:underline cursor-pointer'
-                        onClick={() => revoke('/api/admin/course-codes', c.id, '作废该兑换码')}>
-                        作废
-                      </button>
-                    )}
-                  </td>
+        <section className='bg-white rounded-xl shadow-sm border border-gray-200 p-6'>
+          <div className='flex items-center justify-between mb-4'>
+            <h2 className='text-lg font-bold text-gray-900'>兑换码列表（{codes.length}）</h2>
+            <span className='text-xs text-gray-400'>完整展示课程名称与编号</span>
+          </div>
+          <div className='overflow-x-auto rounded-lg border border-gray-100'>
+            <table className='w-full text-sm border-collapse'>
+              <thead>
+                <tr className='bg-gray-50/90 text-left text-xs font-semibold text-gray-500 border-b border-gray-200'>
+                  <th className='py-3 px-4 w-48 whitespace-nowrap'>兑换码</th>
+                  <th className='py-3 px-4 min-w-[320px]'>绑定课程</th>
+                  <th className='py-3 px-3 w-20 whitespace-nowrap'>天数</th>
+                  <th className='py-3 px-3 w-28 whitespace-nowrap'>状态</th>
+                  <th className='py-3 px-3 w-32 whitespace-nowrap'>核销账号</th>
+                  <th className='py-3 px-4 w-20 whitespace-nowrap text-right'>操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className='divide-y divide-gray-100'>
+                {codes.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className='py-8 text-center text-xs text-gray-400'>
+                      暂无兑换码记录
+                    </td>
+                  </tr>
+                ) : (
+                  codes.map(c => {
+                    const statusMeta = getCodeStatusMeta(c.status)
+                    return (
+                      <tr key={c.id} className='hover:bg-gray-50/70 transition-colors align-middle'>
+                        <td className='py-3 px-4 font-mono text-xs md:text-sm text-gray-800 whitespace-nowrap'>
+                          {c.code}
+                        </td>
+                        <td className='py-3 px-4'>
+                          <CourseCell courseId={c.courseId} courseTitle={courseTitleMap[c.courseId]} />
+                        </td>
+                        <td className='py-3 px-3 text-gray-700 whitespace-nowrap'>
+                          {Number(c.days) > 0 ? `${c.days} 天` : '长期'}
+                        </td>
+                        <td className='py-3 px-3 whitespace-nowrap'>
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full border ${statusMeta.cls}`}>
+                            {statusMeta.label}
+                          </span>
+                        </td>
+                        <td className='py-3 px-3 text-gray-700 whitespace-nowrap font-medium'>
+                          {c.usedBy || <span className='text-gray-400 font-normal'>-</span>}
+                        </td>
+                        <td className='py-3 px-4 whitespace-nowrap text-right'>
+                          {c.status === 'Unused' && (
+                            <button
+                              className='text-xs font-medium text-red-600 hover:text-red-700 hover:underline cursor-pointer'
+                              onClick={() => revoke('/api/admin/course-codes', c.id, '作废该兑换码')}>
+                              作废
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        <section className='bg-white rounded-xl shadow-sm border border-gray-200 p-6 overflow-x-auto'>
-          <h2 className='text-lg font-bold mb-4'>授权名单（{grants.length}）</h2>
-          <table className='w-full text-sm'>
-            <thead>
-              <tr className='text-left text-gray-500 border-b'>
-                <th className='py-2 pr-3'>学员账号</th>
-                <th className='py-2 pr-3'>课程</th>
-                <th className='py-2 pr-3'>来源</th>
-                <th className='py-2 pr-3'>到期</th>
-                <th className='py-2 pr-3'>状态</th>
-                <th className='py-2'>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {grants.map(g => (
-                <tr key={g.id} className='border-b border-gray-100'>
-                  <td className='py-2 pr-3'>{g.username}</td>
-                  <td className='py-2 pr-3'>
-                    <div>{g.courseId}</div>
-                    {courseTitleMap[g.courseId] && (
-                      <div className='text-xs text-gray-400 truncate max-w-xs'>
-                        {courseTitleMap[g.courseId]}
-                      </div>
-                    )}
-                  </td>
-                  <td className='py-2 pr-3'>{g.source || '-'}</td>
-                  <td className='py-2 pr-3'>{g.expireDate || '长期'}</td>
-                  <td className='py-2 pr-3'>{g.status}</td>
-                  <td className='py-2'>
-                    {g.status === 'Active' && (
-                      <button
-                        className='text-red-600 hover:underline cursor-pointer'
-                        onClick={() => revoke('/api/admin/course-grants', g.id, '撤销该授权')}>
-                        撤销
-                      </button>
-                    )}
-                  </td>
+        <section className='bg-white rounded-xl shadow-sm border border-gray-200 p-6'>
+          <div className='flex items-center justify-between mb-4'>
+            <h2 className='text-lg font-bold text-gray-900'>授权名单（{grants.length}）</h2>
+            <span className='text-xs text-gray-400'>按学员与完整课程展示</span>
+          </div>
+          <div className='overflow-x-auto rounded-lg border border-gray-100'>
+            <table className='w-full text-sm border-collapse'>
+              <thead>
+                <tr className='bg-gray-50/90 text-left text-xs font-semibold text-gray-500 border-b border-gray-200'>
+                  <th className='py-3 px-4 w-36 whitespace-nowrap'>学员账号</th>
+                  <th className='py-3 px-4 min-w-[340px]'>已绑定课程</th>
+                  <th className='py-3 px-3 w-24 whitespace-nowrap'>来源</th>
+                  <th className='py-3 px-3 w-28 whitespace-nowrap'>到期</th>
+                  <th className='py-3 px-3 w-28 whitespace-nowrap'>状态</th>
+                  <th className='py-3 px-4 w-20 whitespace-nowrap text-right'>操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className='divide-y divide-gray-100'>
+                {grants.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className='py-8 text-center text-xs text-gray-400'>
+                      暂无课程授权记录
+                    </td>
+                  </tr>
+                ) : (
+                  grants.map(g => {
+                    const statusMeta = getGrantStatusMeta(g.status)
+                    return (
+                      <tr key={g.id} className='hover:bg-gray-50/70 transition-colors align-middle'>
+                        <td className='py-3 px-4 font-semibold text-gray-900 whitespace-nowrap'>
+                          {g.username}
+                        </td>
+                        <td className='py-3 px-4'>
+                          <CourseCell courseId={g.courseId} courseTitle={courseTitleMap[g.courseId]} />
+                        </td>
+                        <td className='py-3 px-3 text-gray-600 whitespace-nowrap'>
+                          {g.source || '-'}
+                        </td>
+                        <td className='py-3 px-3 text-gray-600 whitespace-nowrap'>
+                          {g.expireDate || '长期'}
+                        </td>
+                        <td className='py-3 px-3 whitespace-nowrap'>
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full border ${statusMeta.cls}`}>
+                            {statusMeta.label}
+                          </span>
+                        </td>
+                        <td className='py-3 px-4 whitespace-nowrap text-right'>
+                          {g.status === 'Active' && (
+                            <button
+                              className='text-xs font-medium text-red-600 hover:text-red-700 hover:underline cursor-pointer'
+                              onClick={() => revoke('/api/admin/course-grants', g.id, '撤销该授权')}>
+                              撤销
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
       </main>
     </div>

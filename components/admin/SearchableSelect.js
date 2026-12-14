@@ -236,7 +236,7 @@ export default function SearchableSelect({
                           )}
                         </div>
                         {opt.sublabel && (
-                          <div className='text-xs text-gray-500 truncate mt-0.5'>
+                          <div className='text-xs text-gray-500 whitespace-normal break-words leading-snug mt-0.5'>
                             {opt.sublabel}
                           </div>
                         )}
